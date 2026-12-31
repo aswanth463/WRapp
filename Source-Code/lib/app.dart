@@ -57,6 +57,8 @@ class _FileviaAppState extends State<FileviaApp> {
           setState(() => _selectedIndex = 1);
         },
         onOpenFiles: () => setState(() => _selectedIndex = 1),
+        onOpenActivity: () => setState(() => _selectedIndex = 2),
+        onOpenSettings: () => setState(() => _selectedIndex = 3),
       ),
       FilesScreen(provider: _provider),
       ActivityScreen(provider: _provider),

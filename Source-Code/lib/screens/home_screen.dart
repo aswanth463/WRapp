@@ -7,21 +7,45 @@ import '../utils/formatters.dart';
 import '../widgets/category_card.dart';
 import '../widgets/file_tile.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.provider,
     required this.onOpenCategory,
     required this.onOpenFiles,
+    required this.onOpenActivity,
+    required this.onOpenSettings,
   });
 
   final FileviaProvider provider;
   final ValueChanged<FileCategory> onOpenCategory;
   final VoidCallback onOpenFiles;
+  final VoidCallback onOpenActivity;
+  final VoidCallback onOpenSettings;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _runSearch(String query) {
+    widget.provider.selectCategory(null);
+    widget.provider.setSearchQuery(query);
+    widget.onOpenFiles();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final provider = widget.provider;
     final width = MediaQuery.sizeOf(context).width;
     final padding = width >= AppConstants.compactBreakpoint
         ? AppConstants.pagePaddingDesktop
@@ -32,6 +56,10 @@ class HomeScreen extends StatelessWidget {
             ? 3
             : 2;
 
+    final popularDocs = provider.starredFiles.isNotEmpty
+        ? provider.starredFiles
+        : provider.recentFiles.take(3).toList();
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -39,6 +67,7 @@ class HomeScreen extends StatelessWidget {
           child: ListView(
             padding: EdgeInsets.all(padding),
             children: [
+              // Welcome header
               Row(
                 children: [
                   Expanded(
@@ -46,10 +75,10 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppConstants.appName,
-                          style: theme.textTheme.headlineMedium?.copyWith(
+                          'Welcome to ${AppConstants.appName}',
+                          style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
+                            letterSpacing: -0.4,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -62,22 +91,97 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  FilledButton.tonalIcon(
-                    onPressed: onOpenFiles,
-                    icon: const Icon(Icons.search_rounded),
-                    label: const Text('Browse'),
+                  IconButton.filledTonal(
+                    tooltip: 'Settings',
+                    onPressed: widget.onOpenSettings,
+                    icon: const Icon(Icons.settings_outlined),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              // Search bar
+              TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
+                onSubmitted: _runSearch,
+                decoration: InputDecoration(
+                  hintText: 'Search documents, IDs, or folders...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: IconButton(
+                    tooltip: 'Search',
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    onPressed: () => _runSearch(_searchController.text),
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
+
+              // Storage summary card
               _StorageSummaryCard(
                 totalFiles: provider.allFiles.length,
                 starredCount: provider.starredFiles.length,
                 totalBytes: provider.totalStorageBytes,
               ),
               const SizedBox(height: 24),
+
+              // Useful shortcuts
               Text(
-                'Categories',
+                'Quick Shortcuts',
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.folder_open_rounded,
+                      label: 'All Files',
+                      color: const Color(0xFF2563EB),
+                      onTap: () {
+                        provider.selectCategory(null);
+                        provider.setSearchQuery('');
+                        widget.onOpenFiles();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.star_rounded,
+                      label: 'Starred',
+                      color: Colors.amber.shade700,
+                      onTap: () {
+                        provider.selectCategory(null);
+                        widget.onOpenFiles();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.history_rounded,
+                      label: 'Activity',
+                      color: const Color(0xFF0EA5E9),
+                      onTap: widget.onOpenActivity,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.tune_rounded,
+                      label: 'Settings',
+                      color: const Color(0xFF059669),
+                      onTap: widget.onOpenSettings,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Document categories
+              Text(
+                'Document Categories',
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
@@ -97,11 +201,36 @@ class HomeScreen extends StatelessWidget {
                     category: category,
                     fileCount: provider.countByCategory(category),
                     totalBytes: provider.bytesByCategory(category),
-                    onTap: () => onOpenCategory(category),
+                    onTap: () => widget.onOpenCategory(category),
                   );
                 },
               ),
               const SizedBox(height: 24),
+
+              // Popular documents
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Popular Documents',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenFiles,
+                    child: const Text('View all'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ...popularDocs.map(
+                (file) => FileTile(
+                  file: file,
+                  onToggleStar: () => provider.toggleStar(file.id),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Recent files
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -110,8 +239,8 @@ class HomeScreen extends StatelessWidget {
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   TextButton(
-                    onPressed: onOpenFiles,
-                    child: const Text('View all'),
+                    onPressed: widget.onOpenActivity,
+                    child: const Text('Activity'),
                   ),
                 ],
               ),
@@ -120,6 +249,57 @@ class HomeScreen extends StatelessWidget {
                 (file) => FileTile(
                   file: file,
                   onToggleStar: () => provider.toggleStar(file.id),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShortcutTile extends StatelessWidget {
+  const _ShortcutTile({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -145,7 +325,7 @@ class _StorageSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    const capacityBytes = 512 * 1024 * 1024; // 512 MB sample quota
+    const capacityBytes = 512 * 1024 * 1024;
     final ratio = (totalBytes / capacityBytes).clamp(0.0, 1.0);
 
     return Container(
