@@ -6,6 +6,20 @@ import '../models/file_item.dart';
 import '../models/gov_doc_category.dart';
 import '../providers/filevia_provider.dart';
 
+class _NamingTemplate {
+  const _NamingTemplate({
+    required this.label,
+    required this.docType,
+    required this.sampleDetail,
+    required this.extension,
+  });
+
+  final String label;
+  final String docType;
+  final String sampleDetail;
+  final String extension;
+}
+
 class NamingHelperScreen extends StatefulWidget {
   const NamingHelperScreen({super.key, this.provider});
 
@@ -23,8 +37,61 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
 
   String _selectedType = GovDocCategory.all.first.title;
   String _extension = 'pdf';
+  String _separator = '_';
+  String _pattern = 'type_name_detail';
 
   static const List<String> _extensions = ['pdf', 'jpg', 'png'];
+
+  static const List<_NamingTemplate> _templates = [
+    _NamingTemplate(
+      label: 'Aadhaar Front',
+      docType: 'Aadhaar Card',
+      sampleDetail: 'Front_2026',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'PAN Card',
+      docType: 'PAN Card',
+      sampleDetail: '2026',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Passport',
+      docType: 'Passport',
+      sampleDetail: 'Valid_2036',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Voter ID',
+      docType: 'Voter ID',
+      sampleDetail: 'EPIC',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Driving Licence',
+      docType: 'Driving Licence',
+      sampleDetail: 'Front_Back',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Birth Cert',
+      docType: 'Birth Certificate',
+      sampleDetail: 'Original',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Income Cert',
+      docType: 'Income Certificate',
+      sampleDetail: 'FY2026',
+      extension: 'pdf',
+    ),
+    _NamingTemplate(
+      label: 'Community Cert',
+      docType: 'Community Certificate',
+      sampleDetail: 'Signed',
+      extension: 'pdf',
+    ),
+  ];
 
   @override
   void dispose() {
@@ -35,24 +102,42 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
   }
 
   String _sanitize(String input) {
+    final sep = _separator == ' ' ? ' ' : _separator;
     return input
         .trim()
-        .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_')
-        .replaceAll(RegExp(r'_+'), '_')
-        .replaceAll(RegExp(r'^_|_$'), '');
+        .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), sep)
+        .replaceAll(RegExp(r'[_ \-]+'), sep)
+        .trim();
   }
 
   String get _generatedFilename {
     final rawType = _selectedType == 'Custom'
         ? _customTypeController.text
         : _selectedType;
-    final parts = [
-      _sanitize(rawType.isEmpty ? 'Document' : rawType),
-      _sanitize(_nameController.text),
-      _sanitize(_detailController.text),
-    ].where((p) => p.isNotEmpty).toList();
+    final typePart = _sanitize(rawType.isEmpty ? 'Document' : rawType);
+    final namePart = _sanitize(_nameController.text);
+    final detailPart = _sanitize(_detailController.text);
 
-    return '${parts.join('_')}.$_extension';
+    List<String> ordered;
+    switch (_pattern) {
+      case 'detail_type_name':
+        ordered = [detailPart, typePart, namePart];
+      case 'name_type_detail':
+        ordered = [namePart, typePart, detailPart];
+      default:
+        ordered = [typePart, namePart, detailPart];
+    }
+
+    final clean = ordered.where((p) => p.isNotEmpty).toList();
+    return '${clean.join(_separator)}.$_extension';
+  }
+
+  void _applyTemplate(_NamingTemplate template) {
+    setState(() {
+      _selectedType = template.docType;
+      _detailController.text = template.sampleDetail;
+      _extension = template.extension;
+    });
   }
 
   Future<void> _copyFilename() async {
@@ -100,10 +185,31 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
             padding: EdgeInsets.all(padding),
             children: [
               Text(
-                'Generate clear, consistent filenames for your government documents in seconds.',
+                'Pick a predefined template or customize the format below to generate clean filenames.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
+              ),
+              const SizedBox(height: 16),
+
+              // Predefined templates
+              Text(
+                'Predefined Templates',
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _templates
+                    .map(
+                      (tpl) => ActionChip(
+                        avatar: const Icon(Icons.description_outlined, size: 16),
+                        label: Text(tpl.label),
+                        onPressed: () => _applyTemplate(tpl),
+                      ),
+                    )
+                    .toList(),
               ),
               const SizedBox(height: 20),
 
@@ -210,6 +316,56 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
                   hintText: 'e.g., 2026, Front, Back, Renewal',
                   prefixIcon: Icon(Icons.calendar_today_outlined),
                 ),
+              ),
+              const SizedBox(height: 18),
+
+              // Pattern selector
+              Text(
+                'Filename Format Pattern',
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: _pattern,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.format_list_bulleted_rounded),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'type_name_detail',
+                    child: Text('Type + Name + Detail (e.g., Aadhaar_Arun_2026)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'detail_type_name',
+                    child: Text('Detail + Type + Name (e.g., 2026_Aadhaar_Arun)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'name_type_detail',
+                    child: Text('Name + Type + Detail (e.g., Arun_Aadhaar_2026)'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _pattern = value);
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Separator selector
+              Text(
+                'Word Separator',
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: '_', label: Text('Underscore (_)')),
+                  ButtonSegment(value: '-', label: Text('Hyphen (-)')),
+                  ButtonSegment(value: ' ', label: Text('Space')),
+                ],
+                selected: {_separator},
+                onSelectionChanged: (selection) {
+                  setState(() => _separator = selection.first);
+                },
               ),
               const SizedBox(height: 16),
 
