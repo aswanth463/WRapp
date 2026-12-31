@@ -43,6 +43,7 @@ Filevia is a clean, responsive file management and organization app built with F
 - **Bottom Navigation (5 Tabs):** Smooth switching between **Home**, **Documents**, **Search**, **Saved**, and **Profile** using `IndexedStack` to preserve each tab's state (adapts to `NavigationRail` on wider screens).
 - **Search Screen:** Live search across both government documents (by name, authority, description, and keywords) and workspace files, with category filter chips and a clear no-results state.
 - **Government Document Detail Pages:** Every supported document displays its purpose, issuing authority, recommended naming format, required checklist, and important tips—with working **Back**, **Copy Filename**, and **Save to Filevia** buttons.
+- **Document Comparison Page:** Side-by-side comparison of any two government documents (purpose, issuing authority, naming format, key tips) plus an at-a-glance use-case matrix for ID, Address, Tax/Bank, and Travel.
 - **Document Naming Helper & Templates:** Predefined one-tap templates (Aadhaar, PAN, Passport, Voter ID, Driving Licence, Birth, Income, Community Certificates) plus customizable format pattern (`Type_Name_Detail`, `Detail_Type_Name`, `Name_Type_Detail`), word separator (`_`, `-`, space), and file format (`.PDF`/`.JPG`/`.PNG`) with copy and save actions.
 - **Saved Documents:** Quick access to starred/important documents.
 - **Profile & Appearance:** Workspace summary, document/storage stats, and System/Light/Dark theme switcher.

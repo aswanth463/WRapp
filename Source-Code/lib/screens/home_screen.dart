@@ -7,6 +7,7 @@ import '../providers/filevia_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_card.dart';
 import '../widgets/file_tile.dart';
+import 'gov_doc_compare_screen.dart';
 import 'gov_doc_detail_screen.dart';
 import 'naming_helper_screen.dart';
 
@@ -196,9 +197,23 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
 
               // Government document categories
-              Text(
-                'Government Documents',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Government Documents',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const GovDocCompareScreen(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+                    label: const Text('Compare'),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               GridView.builder(
