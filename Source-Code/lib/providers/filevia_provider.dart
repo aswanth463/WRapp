@@ -11,10 +11,16 @@ class FileviaProvider extends ChangeNotifier {
     _activity = _repository.loadInitialActivity();
     _loadBookmarks();
     _loadNamingHistory();
+    _loadSettings();
   }
 
   static const String _bookmarksPrefsKey = 'filevia_bookmarked_gov_docs';
   static const String _namingHistoryPrefsKey = 'filevia_naming_history';
+  static const String _themeModePrefsKey = 'filevia_theme_mode';
+  static const String _textScalePrefsKey = 'filevia_text_scale';
+  static const String _notificationsPrefsKey = 'filevia_notifications';
+  static const String _autoHistoryPrefsKey = 'filevia_auto_history';
+  static const String _beginnerTipsPrefsKey = 'filevia_beginner_tips';
 
   final FileRepository _repository;
   late List<FileItem> _files;
@@ -24,6 +30,60 @@ class FileviaProvider extends ChangeNotifier {
   String _searchQuery = '';
   FileCategory? _selectedCategory;
   ThemeMode _themeMode = ThemeMode.system;
+  double _textScale = 1.0;
+  bool _notificationsEnabled = true;
+  bool _autoSaveHistory = true;
+  bool _showBeginnerTips = true;
+
+  double get textScale => _textScale;
+  bool get notificationsEnabled => _notificationsEnabled;
+  bool get autoSaveHistory => _autoSaveHistory;
+  bool get showBeginnerTips => _showBeginnerTips;
+
+  Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedTheme = prefs.getString(_themeModePrefsKey);
+    if (savedTheme == 'light') {
+      _themeMode = ThemeMode.light;
+    } else if (savedTheme == 'dark') {
+      _themeMode = ThemeMode.dark;
+    } else {
+      _themeMode = ThemeMode.system;
+    }
+    _textScale = prefs.getDouble(_textScalePrefsKey) ?? 1.0;
+    _notificationsEnabled = prefs.getBool(_notificationsPrefsKey) ?? true;
+    _autoSaveHistory = prefs.getBool(_autoHistoryPrefsKey) ?? true;
+    _showBeginnerTips = prefs.getBool(_beginnerTipsPrefsKey) ?? true;
+    notifyListeners();
+  }
+
+  Future<void> setTextScale(double scale) async {
+    _textScale = scale;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_textScalePrefsKey, scale);
+  }
+
+  Future<void> setNotificationsEnabled(bool value) async {
+    _notificationsEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsPrefsKey, value);
+  }
+
+  Future<void> setAutoSaveHistory(bool value) async {
+    _autoSaveHistory = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_autoHistoryPrefsKey, value);
+  }
+
+  Future<void> setShowBeginnerTips(bool value) async {
+    _showBeginnerTips = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_beginnerTipsPrefsKey, value);
+  }
 
   List<String> get namingHistory => List.unmodifiable(_namingHistory);
 
@@ -178,9 +238,16 @@ class FileviaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setThemeMode(ThemeMode mode) {
+  Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    final value = mode == ThemeMode.light
+        ? 'light'
+        : mode == ThemeMode.dark
+            ? 'dark'
+            : 'system';
+    await prefs.setString(_themeModePrefsKey, value);
   }
 
   void _logActivity(String action, String fileName) {

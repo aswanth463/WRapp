@@ -16,84 +16,154 @@ class SettingsScreen extends StatelessWidget {
         ? AppConstants.pagePaddingDesktop
         : AppConstants.pagePaddingMobile;
 
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppConstants.maxContentWidth),
-          child: ListView(
-            padding: EdgeInsets.all(padding),
-            children: [
-              Text(
-                'Settings',
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Appearance',
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 12),
-                      SegmentedButton<ThemeMode>(
-                        segments: const [
-                          ButtonSegment(
-                            value: ThemeMode.system,
-                            icon: Icon(Icons.brightness_auto_outlined),
-                            label: Text('System'),
+    return ListenableBuilder(
+      listenable: provider,
+      builder: (context, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Settings'),
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                padding: EdgeInsets.all(padding),
+                children: [
+                  // Theme mode
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Theme Mode',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                          ButtonSegment(
-                            value: ThemeMode.light,
-                            icon: Icon(Icons.light_mode_outlined),
-                            label: Text('Light'),
-                          ),
-                          ButtonSegment(
-                            value: ThemeMode.dark,
-                            icon: Icon(Icons.dark_mode_outlined),
-                            label: Text('Dark'),
+                          const SizedBox(height: 12),
+                          SegmentedButton<ThemeMode>(
+                            segments: const [
+                              ButtonSegment(
+                                value: ThemeMode.system,
+                                icon: Icon(Icons.brightness_auto_outlined),
+                                label: Text('System'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.light,
+                                icon: Icon(Icons.light_mode_outlined),
+                                label: Text('Light'),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.dark,
+                                icon: Icon(Icons.dark_mode_outlined),
+                                label: Text('Dark'),
+                              ),
+                            ],
+                            selected: {provider.themeMode},
+                            onSelectionChanged: (selection) {
+                              provider.setThemeMode(selection.first);
+                            },
                           ),
                         ],
-                        selected: {provider.themeMode},
-                        onSelectionChanged: (selection) {
-                          provider.setThemeMode(selection.first);
-                        },
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+
+                  // Text size
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Text Size',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                '${(provider.textScale * 100).round()}%',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Slider(
+                            value: provider.textScale,
+                            min: 0.85,
+                            max: 1.3,
+                            divisions: 3,
+                            label: '${(provider.textScale * 100).round()}%',
+                            onChanged: (value) => provider.setTextScale(value),
+                          ),
+                          Text(
+                            'Adjust text size for comfortable reading across all screens.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Notifications & App Preferences
+                  Card(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          secondary: const Icon(Icons.notifications_outlined),
+                          title: const Text('Document Reminders'),
+                          subtitle: const Text('Enable alerts for renewals and checklist progress.'),
+                          value: provider.notificationsEnabled,
+                          onChanged: provider.setNotificationsEnabled,
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.history_rounded),
+                          title: const Text('Auto-Save Filename History'),
+                          subtitle: const Text('Remember generated filenames locally for reuse.'),
+                          value: provider.autoSaveHistory,
+                          onChanged: provider.setAutoSaveHistory,
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.lightbulb_outline_rounded),
+                          title: const Text('Show Beginner Tips'),
+                          subtitle: const Text('Display helpful guidance on document detail pages.'),
+                          value: provider.showBeginnerTips,
+                          onChanged: provider.setShowBeginnerTips,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Persistence note
+                  const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.save_outlined),
+                      title: Text('Saved Automatically'),
+                      subtitle: Text('All settings are stored permanently on your device.'),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.info_outline_rounded),
-                      title: const Text(AppConstants.appName),
-                      subtitle: const Text('Version ${AppConstants.appVersion}'),
-                    ),
-                    const Divider(height: 1),
-                    const ListTile(
-                      leading: Icon(Icons.devices_rounded),
-                      title: Text('Responsive Layout'),
-                      subtitle: Text('Adapts between mobile NavigationBar and desktop NavigationRail.'),
-                    ),
-                    const Divider(height: 1),
-                    const ListTile(
-                      leading: Icon(Icons.offline_pin_outlined),
-                      title: Text('Offline-First Workspace'),
-                      subtitle: Text('Fast local state with no account required.'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

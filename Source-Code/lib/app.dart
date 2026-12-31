@@ -184,6 +184,15 @@ class _FileviaAppState extends State<FileviaApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _provider.themeMode,
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            return MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: TextScaler.linear(_provider.textScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: AnimatedSwitcher(
             duration: const Duration(milliseconds: 350),
             child: _buildHome(),

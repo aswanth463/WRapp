@@ -6,6 +6,7 @@ import '../providers/filevia_provider.dart';
 import '../utils/formatters.dart';
 import 'help_screen.dart';
 import 'naming_history_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.provider});
@@ -288,6 +289,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.settings_outlined),
+                      title: const Text('Settings & Preferences'),
+                      subtitle: const Text('Theme, text size, notifications & app options'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SettingsScreen(provider: provider),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.help_outline_rounded),
                       title: const Text('Help & FAQ'),
