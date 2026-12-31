@@ -5,6 +5,7 @@ import '../core/constants.dart';
 import '../models/file_item.dart';
 import '../models/gov_doc_category.dart';
 import '../providers/filevia_provider.dart';
+import 'naming_history_screen.dart';
 
 class _NamingTemplate {
   const _NamingTemplate({
@@ -160,6 +161,7 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
   }
 
   Future<void> _copyFilename() async {
+    widget.provider?.addNamingHistory(_generatedFilename);
     await Clipboard.setData(ClipboardData(text: _generatedFilename));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -183,6 +185,7 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
   void _saveToWorkspace() {
     final provider = widget.provider;
     if (provider == null) return;
+    provider.addNamingHistory(_generatedFilename);
     provider.addFile(
       name: _generatedFilename,
       category: FileCategory.documents,
@@ -209,6 +212,18 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Document Naming Helper'),
+        actions: [
+          if (widget.provider != null)
+            IconButton(
+              tooltip: 'Filename history',
+              icon: const Icon(Icons.history_rounded),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NamingHistoryScreen(provider: widget.provider!),
+                ),
+              ),
+            ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(

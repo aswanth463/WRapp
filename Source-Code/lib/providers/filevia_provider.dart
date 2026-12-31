@@ -10,17 +10,58 @@ class FileviaProvider extends ChangeNotifier {
     _files = _repository.loadInitialFiles();
     _activity = _repository.loadInitialActivity();
     _loadBookmarks();
+    _loadNamingHistory();
   }
 
   static const String _bookmarksPrefsKey = 'filevia_bookmarked_gov_docs';
+  static const String _namingHistoryPrefsKey = 'filevia_naming_history';
 
   final FileRepository _repository;
   late List<FileItem> _files;
   late List<ActivityEntry> _activity;
   final Set<String> _bookmarkedGovDocIds = <String>{};
+  final List<String> _namingHistory = <String>[];
   String _searchQuery = '';
   FileCategory? _selectedCategory;
   ThemeMode _themeMode = ThemeMode.system;
+
+  List<String> get namingHistory => List.unmodifiable(_namingHistory);
+
+  Future<void> _loadNamingHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_namingHistoryPrefsKey) ?? const [];
+    _namingHistory
+      ..clear()
+      ..addAll(saved);
+    notifyListeners();
+  }
+
+  Future<void> _persistNamingHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_namingHistoryPrefsKey, _namingHistory);
+  }
+
+  void addNamingHistory(String filename) {
+    final clean = filename.trim();
+    if (clean.isEmpty) return;
+    _namingHistory.remove(clean);
+    _namingHistory.insert(0, clean);
+    _logActivity('Generated name', clean);
+    notifyListeners();
+    _persistNamingHistory();
+  }
+
+  void removeNamingHistory(String filename) {
+    _namingHistory.remove(filename);
+    notifyListeners();
+    _persistNamingHistory();
+  }
+
+  void clearNamingHistory() {
+    _namingHistory.clear();
+    notifyListeners();
+    _persistNamingHistory();
+  }
 
   bool isGovDocBookmarked(String docId) => _bookmarkedGovDocIds.contains(docId);
 
