@@ -37,7 +37,7 @@ Filevia is a clean, responsive file management and organization app built with F
 ## Key Features
 
 - **Splash Screen:** Animated Filevia logo, app name, tagline, smooth fade/scale/progress loading animation, and automatic transition to onboarding.
-- **Onboarding Flow:** Three-step introduction carousel with Skip, Next, and Get Started controls leading into the main workspace.
+- **Onboarding Flow:** Three beginner-friendly pages with custom illustrations explaining Filevia, Government Documents, and Smart Document Naming, complete with functional `Next`, `Skip`, and `Get Started` buttons.
 - **Home Dashboard:** Workspace storage summary, quick-access category grid, and recent files list.
 - **File Browser:** Search by name or folder path, filter by category (`Documents`, `Images`, `Videos`, `Audio`, `Archives`, `Other`), add new file records, star/unstar, and delete items.
 - **Activity Log:** Tracks recent workspace actions (added, starred, unstarred, deleted) with relative timestamps.

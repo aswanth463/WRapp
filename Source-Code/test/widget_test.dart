@@ -11,8 +11,21 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
-    expect(find.text('Organize Everything'), findsOneWidget);
+    expect(find.text('Welcome to Filevia'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Government Documents'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Smart Document Naming'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('Filevia main shell renders primary navigation', (tester) async {
