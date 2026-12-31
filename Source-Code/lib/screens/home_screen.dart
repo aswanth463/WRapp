@@ -8,6 +8,7 @@ import '../utils/formatters.dart';
 import '../widgets/category_card.dart';
 import '../widgets/file_tile.dart';
 import 'gov_doc_detail_screen.dart';
+import 'naming_helper_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -145,6 +146,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         provider.setSearchQuery('');
                         widget.onOpenFiles();
                       },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: Icons.drive_file_rename_outline_rounded,
+                      label: 'Name Tool',
+                      color: const Color(0xFF7C3AED),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NamingHelperScreen(provider: provider),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
