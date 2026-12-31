@@ -7,6 +7,7 @@ import '../providers/filevia_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_card.dart';
 import '../widgets/file_tile.dart';
+import 'document_checklists_screen.dart';
 import 'gov_doc_compare_screen.dart';
 import 'gov_doc_detail_screen.dart';
 import 'gov_services_screen.dart';
@@ -167,13 +168,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _ShortcutTile(
-                      icon: Icons.star_rounded,
-                      label: 'Starred',
+                      icon: Icons.checklist_rounded,
+                      label: 'Checklists',
                       color: Colors.amber.shade700,
-                      onTap: () {
-                        provider.selectCategory(null);
-                        widget.onOpenFiles();
-                      },
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DocumentChecklistsScreen(),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
