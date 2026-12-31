@@ -53,7 +53,7 @@ Filevia is a clean, responsive file management and organization app built with F
 - **Help & FAQ:** Beginner-friendly guide to document naming with good vs. bad filename examples and expandable FAQs.
 - **Filename History:** Locally persisted history of previously generated filenames (`shared_preferences`) with copy/reuse, single-entry delete, and clear-all actions.
 - **Saved & Persistent Bookmarks:** Bookmark or remove important government documents (persisted permanently with `shared_preferences`) and view them alongside starred workspace files in the **Saved** tab.
-- **Profile & Appearance:** Workspace summary, document/storage stats, and System/Light/Dark theme switcher.
+- **Profile & Appearance:** Editable user details (persisted locally via `shared_preferences`), workspace statistics (files, bookmarks, generated names, storage), shortcuts to saved documents and generation history, **Help & FAQ**, and System/Light/Dark theme switcher.
 
 ---
 
