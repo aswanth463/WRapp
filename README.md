@@ -119,6 +119,8 @@ flutter build apk --release
 
 ## Testing & Verification
 
+Comprehensive widget tests are included in `Source-Code/test/widget_test.dart` covering the splash screen, onboarding flow, 5-tab navigation shell, `NamingHelperScreen`, `GovDocCompareScreen`, `GovServicesScreen`, `ProcedureGuidesScreen`, and `HelpScreen`.
+
 | Check | Command | Status |
 |---|---|---|
 | Static Analysis | `flutter analyze` | Pending (Flutter SDK not found in environment `PATH`) |
