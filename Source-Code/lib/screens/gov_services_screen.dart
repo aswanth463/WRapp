@@ -117,7 +117,11 @@ class GovServicesScreen extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: url));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied official link: $url')),
+      SnackBar(
+        content: Text(
+          'Copied "$url". Internet connection required to open official portals.',
+        ),
+      ),
     );
   }
 
@@ -139,6 +143,31 @@ class GovServicesScreen extends StatelessWidget {
           child: ListView(
             padding: EdgeInsets.all(padding),
             children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.wifi_off_rounded,
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Service guides work offline. An internet connection is only needed when opening official government websites.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               Text(
                 'Browse official government portals organized by category. Tap copy to open any link safely in your browser.',
                 style: theme.textTheme.bodyMedium?.copyWith(

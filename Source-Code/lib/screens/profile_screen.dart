@@ -133,7 +133,9 @@ class ProfileScreen extends StatelessWidget {
                     const ListTile(
                       leading: Icon(Icons.offline_pin_outlined),
                       title: Text('Offline-First'),
-                      subtitle: Text('All workspace data stays on your device.'),
+                      subtitle: Text(
+                        'Guides, templates, checklists, bookmarks, and filename history are all stored locally on your device.',
+                      ),
                     ),
                   ],
                 ),
