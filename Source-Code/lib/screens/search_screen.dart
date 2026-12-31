@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../models/file_item.dart';
+import '../models/gov_doc_category.dart';
 import '../providers/filevia_provider.dart';
 import '../widgets/file_tile.dart';
+import 'gov_doc_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, required this.provider});
@@ -25,6 +27,29 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  List<GovDocCategory> _matchingGovDocs(String normalized) {
+    if (normalized.isEmpty) return GovDocCategory.all;
+    return GovDocCategory.all.where((doc) {
+      final haystack = [
+        doc.title,
+        doc.shortDescription,
+        doc.authority,
+        doc.namingExample,
+        ...doc.requiredDocs,
+        ...doc.tips,
+      ].join(' ').toLowerCase();
+      return haystack.contains(normalized);
+    }).toList();
+  }
+
+  void _clearSearch() {
+    _controller.clear();
+    setState(() {
+      _query = '';
+      _filter = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -34,13 +59,17 @@ class _SearchScreenState extends State<SearchScreen> {
         : AppConstants.pagePaddingMobile;
 
     final normalized = _query.trim().toLowerCase();
-    final results = widget.provider.allFiles.where((file) {
+    final govResults = _matchingGovDocs(normalized);
+    final fileResults = widget.provider.allFiles.where((file) {
       final matchesCat = _filter == null || file.category == _filter;
       final matchesText = normalized.isEmpty ||
           file.name.toLowerCase().contains(normalized) ||
-          file.path.toLowerCase().contains(normalized);
+          file.path.toLowerCase().contains(normalized) ||
+          file.category.label.toLowerCase().contains(normalized);
       return matchesCat && matchesText;
     }).toList();
+
+    final hasNoResults = govResults.isEmpty && fileResults.isEmpty;
 
     return SafeArea(
       child: Center(
@@ -54,7 +83,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Search',
+                      'Search Documents',
                       style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 12),
@@ -62,16 +91,13 @@ class _SearchScreenState extends State<SearchScreen> {
                       controller: _controller,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
-                        hintText: 'Type document name or folder...',
+                        hintText: 'Search by name, category, or keyword...',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
                                 tooltip: 'Clear search',
                                 icon: const Icon(Icons.close_rounded),
-                                onPressed: () {
-                                  _controller.clear();
-                                  setState(() => _query = '');
-                                },
+                                onPressed: _clearSearch,
                               )
                             : null,
                       ),
@@ -106,31 +132,109 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               Expanded(
-                child: results.isEmpty
+                child: hasNoResults
                     ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 56,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(height: 12),
-                            Text('No matching documents', style: theme.textTheme.titleMedium),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.search_off_rounded,
+                                size: 60,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'No results found for "$_query"',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Try searching for Aadhaar, PAN, Passport, Voter ID, Driving Licence, or a certificate name.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton.tonalIcon(
+                                onPressed: _clearSearch,
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: const Text('Clear Search'),
+                              ),
+                            ],
+                          ),
                         ),
                       )
-                    : ListView.builder(
+                    : ListView(
                         padding: EdgeInsets.fromLTRB(padding, 0, padding, padding),
-                        itemCount: results.length,
-                        itemBuilder: (context, index) {
-                          final file = results[index];
-                          return FileTile(
-                            file: file,
-                            onToggleStar: () => widget.provider.toggleStar(file.id),
-                          );
-                        },
+                        children: [
+                          if (govResults.isNotEmpty) ...[
+                            Text(
+                              'Government Documents (${govResults.length})',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...govResults.map(
+                              (doc) => Card(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                child: ListTile(
+                                  leading: Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: doc.color.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(doc.icon, color: doc.color),
+                                  ),
+                                  title: Text(
+                                    doc.title,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    doc.shortDescription,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right_rounded),
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => GovDocDetailScreen(
+                                        category: doc,
+                                        provider: widget.provider,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (fileResults.isNotEmpty) ...[
+                            Text(
+                              'Your Files (${fileResults.length})',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...fileResults.map(
+                              (file) => FileTile(
+                                file: file,
+                                onToggleStar: () => widget.provider.toggleStar(file.id),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
               ),
             ],

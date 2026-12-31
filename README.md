@@ -41,7 +41,7 @@ Filevia is a clean, responsive file management and organization app built with F
 - **Home Dashboard:** Welcome header, live search bar wired to the file browser, workspace storage summary, quick shortcuts (All Files, Starred, Activity, Settings), document categories grid, popular documents, and recent files.
 - **File Browser:** Search by name or folder path, filter by category (`Documents`, `Images`, `Videos`, `Audio`, `Archives`, `Other`), add new file records, star/unstar, and delete items.
 - **Bottom Navigation (5 Tabs):** Smooth switching between **Home**, **Documents**, **Search**, **Saved**, and **Profile** using `IndexedStack` to preserve each tab's state (adapts to `NavigationRail` on wider screens).
-- **Search Screen:** Dedicated live search with category filter chips and clear button.
+- **Search Screen:** Live search across both government documents (by name, authority, description, and keywords) and workspace files, with category filter chips and a clear no-results state.
 - **Government Document Detail Pages:** Every supported document displays its purpose, issuing authority, recommended naming format, required checklist, and important tips—with working **Back**, **Copy Filename**, and **Save to Filevia** buttons.
 - **Document Naming Helper:** Generates clean, consistent filenames from document type, person's name, year/detail, and file format (`.PDF`/`.JPG`/`.PNG`) with one-tap copy and save to Filevia.
 - **Saved Documents:** Quick access to starred/important documents.
