@@ -11,6 +11,7 @@ import 'gov_doc_compare_screen.dart';
 import 'gov_doc_detail_screen.dart';
 import 'gov_services_screen.dart';
 import 'naming_helper_screen.dart';
+import 'procedure_guides_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -209,14 +210,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Government Documents',
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const GovDocCompareScreen(),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ProcedureGuidesScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.menu_book_outlined, size: 18),
+                        label: const Text('Guides'),
                       ),
-                    ),
-                    icon: const Icon(Icons.compare_arrows_rounded, size: 18),
-                    label: const Text('Compare'),
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const GovDocCompareScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+                        label: const Text('Compare'),
+                      ),
+                    ],
                   ),
                 ],
               ),
