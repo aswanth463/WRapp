@@ -45,7 +45,7 @@ class _GovDocCompareScreenState extends State<GovDocCompareScreen> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<GovDocCategory>(
-                      value: _docA,
+                      initialValue: _docA,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Document 1'),
                       items: GovDocCategory.all
@@ -64,7 +64,7 @@ class _GovDocCompareScreenState extends State<GovDocCompareScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<GovDocCategory>(
-                      value: _docB,
+                      initialValue: _docB,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Document 2'),
                       items: GovDocCategory.all

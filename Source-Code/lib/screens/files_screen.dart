@@ -160,7 +160,7 @@ class FilesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<FileCategory>(
-                    value: selectedCategory,
+                    initialValue: selectedCategory,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: FileCategory.values
                         .map(

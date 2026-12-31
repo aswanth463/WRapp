@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 abstract final class AppConstants {
   static const String appName = 'Filevia';
   static const String appTagline = 'Organize, browse, and find your files effortlessly';

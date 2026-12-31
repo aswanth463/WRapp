@@ -324,7 +324,7 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
 
               // Document Type
               DropdownButtonFormField<String>(
-                value: _selectedType,
+                initialValue: _selectedType,
                 decoration: const InputDecoration(
                   labelText: 'Document Type',
                   prefixIcon: Icon(Icons.category_outlined),
@@ -393,7 +393,7 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _pattern,
+                initialValue: _pattern,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.format_list_bulleted_rounded),
                 ),
