@@ -62,6 +62,10 @@ void main() {
       const MaterialApp(home: GovDocCompareScreen()),
     );
     expect(find.text('Compare Documents'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Quick Use-Case Comparison'),
+      200,
+    );
     expect(find.text('Quick Use-Case Comparison'), findsOneWidget);
   });
 
@@ -79,6 +83,7 @@ void main() {
       const MaterialApp(home: ProcedureGuidesScreen()),
     );
     expect(find.text('Aadhaar Card Procedure'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Next Guide'), 200);
     await tester.tap(find.text('Next Guide'));
     await tester.pumpAndSettle();
     expect(find.text('PAN Card Procedure'), findsOneWidget);
@@ -90,6 +95,10 @@ void main() {
     );
     expect(find.text('Help & FAQ'), findsOneWidget);
     expect(find.text('Good vs. Bad Examples'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Frequently Asked Questions'),
+      200,
+    );
     expect(find.text('Frequently Asked Questions'), findsOneWidget);
   });
 }
