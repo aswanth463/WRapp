@@ -167,6 +167,19 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
     );
   }
 
+  Future<void> _shareFilename() async {
+    final shareText = 'Filevia Document Name:\n$_generatedFilename\n'
+        'Type: $_selectedType\n'
+        'Format: .${_extension.toUpperCase()}';
+    await Clipboard.setData(ClipboardData(text: shareText));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Share text copied to clipboard — ready to paste & share!'),
+      ),
+    );
+  }
+
   void _saveToWorkspace() {
     final provider = widget.provider;
     if (provider == null) return;
@@ -265,6 +278,11 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
                           onPressed: _copyFilename,
                           icon: const Icon(Icons.copy_rounded),
                           label: const Text('Copy Name'),
+                        ),
+                        FilledButton.tonalIcon(
+                          onPressed: _shareFilename,
+                          icon: const Icon(Icons.share_rounded),
+                          label: const Text('Share'),
                         ),
                         if (widget.provider != null)
                           OutlinedButton.icon(

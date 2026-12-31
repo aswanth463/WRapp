@@ -24,6 +24,30 @@ class GovDocDetailScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _copyAllInfo(BuildContext context) async {
+    final buffer = StringBuffer()
+      ..writeln(category.title)
+      ..writeln('Purpose: ${category.shortDescription}')
+      ..writeln('Issued By: ${category.authority}')
+      ..writeln('Recommended File Name: ${category.namingExample}')
+      ..writeln()
+      ..writeln('Required Documents:');
+    for (final doc in category.requiredDocs) {
+      buffer.writeln('- $doc');
+    }
+    buffer.writeln();
+    buffer.writeln('Tips:');
+    for (final tip in category.tips) {
+      buffer.writeln('- $tip');
+    }
+
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied full ${category.title} info to clipboard!')),
+    );
+  }
+
   void _saveDocument(BuildContext context) {
     final activeProvider = provider;
     if (activeProvider == null) return;
@@ -129,6 +153,11 @@ class GovDocDetailScreen extends StatelessWidget {
                     onPressed: () => _copyFilename(context),
                     icon: const Icon(Icons.copy_rounded),
                     label: const Text('Copy Filename'),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _copyAllInfo(context),
+                    icon: const Icon(Icons.content_copy_rounded),
+                    label: const Text('Copy All Info'),
                   ),
                   if (provider != null)
                     FilledButton.tonalIcon(
