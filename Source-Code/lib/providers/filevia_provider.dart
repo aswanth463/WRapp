@@ -1,20 +1,60 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/file_item.dart';
+import '../models/gov_doc_category.dart';
 import '../services/file_repository.dart';
 
 class FileviaProvider extends ChangeNotifier {
   FileviaProvider({FileRepository? repository}) : _repository = repository ?? FileRepository() {
     _files = _repository.loadInitialFiles();
     _activity = _repository.loadInitialActivity();
+    _loadBookmarks();
   }
+
+  static const String _bookmarksPrefsKey = 'filevia_bookmarked_gov_docs';
 
   final FileRepository _repository;
   late List<FileItem> _files;
   late List<ActivityEntry> _activity;
+  final Set<String> _bookmarkedGovDocIds = <String>{};
   String _searchQuery = '';
   FileCategory? _selectedCategory;
   ThemeMode _themeMode = ThemeMode.system;
+
+  bool isGovDocBookmarked(String docId) => _bookmarkedGovDocIds.contains(docId);
+
+  List<GovDocCategory> get bookmarkedGovDocs => GovDocCategory.all
+      .where((doc) => _bookmarkedGovDocIds.contains(doc.id))
+      .toList();
+
+  Future<void> _loadBookmarks() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_bookmarksPrefsKey) ?? const [];
+    _bookmarkedGovDocIds
+      ..clear()
+      ..addAll(saved);
+    notifyListeners();
+  }
+
+  Future<void> _persistBookmarks() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_bookmarksPrefsKey, _bookmarkedGovDocIds.toList());
+  }
+
+  void toggleGovDocBookmark(String docId) {
+    final matching = GovDocCategory.all.where((d) => d.id == docId);
+    final label = matching.isNotEmpty ? matching.first.title : docId;
+    if (_bookmarkedGovDocIds.contains(docId)) {
+      _bookmarkedGovDocIds.remove(docId);
+      _logActivity('Removed bookmark', label);
+    } else {
+      _bookmarkedGovDocIds.add(docId);
+      _logActivity('Bookmarked', label);
+    }
+    notifyListeners();
+    _persistBookmarks();
+  }
 
   List<FileItem> get allFiles => List.unmodifiable(_files);
   List<ActivityEntry> get activity => List.unmodifiable(_activity);

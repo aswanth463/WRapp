@@ -79,10 +79,31 @@ class GovDocDetailScreen extends StatelessWidget {
         title: Text(category.title),
         actions: [
           if (provider != null)
-            IconButton(
-              tooltip: 'Save document template',
-              icon: const Icon(Icons.bookmark_add_outlined),
-              onPressed: () => _saveDocument(context),
+            ListenableBuilder(
+              listenable: provider!,
+              builder: (context, _) {
+                final bookmarked = provider!.isGovDocBookmarked(category.id);
+                return IconButton(
+                  tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark document',
+                  icon: Icon(
+                    bookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                  ),
+                  onPressed: () {
+                    provider!.toggleGovDocBookmark(category.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          bookmarked
+                              ? 'Removed "${category.title}" from Saved'
+                              : 'Bookmarked "${category.title}" in Saved',
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           IconButton(
             tooltip: 'Copy filename',
