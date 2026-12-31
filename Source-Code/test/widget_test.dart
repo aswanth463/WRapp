@@ -86,6 +86,10 @@ void main() {
     await tester.scrollUntilVisible(find.text('Next Guide'), 200);
     await tester.tap(find.text('Next Guide'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('PAN Card Procedure'),
+      -200,
+    );
     expect(find.text('PAN Card Procedure'), findsOneWidget);
   });
 
