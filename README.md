@@ -2,7 +2,7 @@
 
 > **Platform:** Android & Web (Flutter)  
 > **Latest Release:** `v1.0.0`  
-> **Status:** In Progress (Core UI & Architecture Ready)
+> **Status:** Complete (Release-Ready Source Code)
 
 ---
 
@@ -109,10 +109,21 @@ cd Source-Code
 flutter run -d chrome --web-port=8080
 ```
 
-### Build Release APK
+### Build & Install Release APK
 ```bash
 cd Source-Code
+flutter pub get
+flutter analyze
+flutter test
 flutter build apk --release
+```
+The release APK will be generated at:
+`Source-Code/build/app/outputs/flutter-apk/app-release.apk`
+
+To copy it to the repository's `apk/` folder and install on a connected Android device:
+```powershell
+Copy-Item Source-Code\build\app\outputs\flutter-apk\app-release.apk apk\Filevia-1.0.0.apk
+adb install -r apk\Filevia-1.0.0.apk
 ```
 
 ---
