@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../providers/filevia_provider.dart';
 import '../utils/formatters.dart';
+import 'help_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.provider});
@@ -110,14 +111,26 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Card(
                 child: Column(
-                  children: const [
+                  children: [
                     ListTile(
+                      leading: const Icon(Icons.help_outline_rounded),
+                      title: const Text('Help & FAQ'),
+                      subtitle: const Text('Naming rules, examples & common questions'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HelpScreen(),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    const ListTile(
                       leading: Icon(Icons.info_outline_rounded),
                       title: Text(AppConstants.appName),
                       subtitle: Text('Version ${AppConstants.appVersion}'),
                     ),
-                    Divider(height: 1),
-                    ListTile(
+                    const Divider(height: 1),
+                    const ListTile(
                       leading: Icon(Icons.offline_pin_outlined),
                       title: Text('Offline-First'),
                       subtitle: Text('All workspace data stays on your device.'),

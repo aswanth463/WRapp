@@ -49,6 +49,7 @@ Filevia is a clean, responsive file management and organization app built with F
 - **Document Comparison Page:** Side-by-side comparison of any two government documents (purpose, issuing authority, naming format, key tips) plus an at-a-glance use-case matrix for ID, Address, Tax/Bank, and Travel.
 - **Copy & Share Actions:** One-tap **Copy Name**, **Share** (formatted share text copied to clipboard), and **Copy All Info** buttons on document detail pages with clear SnackBar success confirmations.
 - **Document Naming Helper & Filename Generator:** Predefined one-tap templates (Aadhaar, PAN, Passport, Voter ID, Driving Licence, Birth, Income, Community Certificates), interactive date picker (`YYYY-MM-DD`), customizable format pattern (`Type_Name_Detail`, `Detail_Type_Name`, `Name_Type_Detail`), word separator (`_`, `-`, space), and file format (`.PDF`/`.JPG`/`.PNG`) with instant generation, copy, share, and save actions.
+- **Help & FAQ:** Beginner-friendly guide to document naming with good vs. bad filename examples and expandable FAQs.
 - **Filename History:** Locally persisted history of previously generated filenames (`shared_preferences`) with copy/reuse, single-entry delete, and clear-all actions.
 - **Saved & Persistent Bookmarks:** Bookmark or remove important government documents (persisted permanently with `shared_preferences`) and view them alongside starred workspace files in the **Saved** tab.
 - **Profile & Appearance:** Workspace summary, document/storage stats, and System/Light/Dark theme switcher.

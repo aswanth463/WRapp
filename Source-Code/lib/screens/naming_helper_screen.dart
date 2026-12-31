@@ -5,6 +5,7 @@ import '../core/constants.dart';
 import '../models/file_item.dart';
 import '../models/gov_doc_category.dart';
 import '../providers/filevia_provider.dart';
+import 'help_screen.dart';
 import 'naming_history_screen.dart';
 
 class _NamingTemplate {
@@ -213,6 +214,15 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
       appBar: AppBar(
         title: const Text('Document Naming Helper'),
         actions: [
+          IconButton(
+            tooltip: 'Naming help & examples',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HelpScreen(),
+              ),
+            ),
+          ),
           if (widget.provider != null)
             IconButton(
               tooltip: 'Filename history',
