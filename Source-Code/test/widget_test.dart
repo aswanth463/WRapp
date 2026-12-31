@@ -79,17 +79,19 @@ void main() {
   });
 
   testWidgets('ProcedureGuidesScreen navigates between guides', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     await tester.pumpWidget(
       const MaterialApp(home: ProcedureGuidesScreen()),
     );
     expect(find.text('Aadhaar Card Procedure'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Next Guide'), 200);
     await tester.tap(find.text('Next Guide'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('PAN Card Procedure'),
-      -200,
-    );
     expect(find.text('PAN Card Procedure'), findsOneWidget);
   });
 
