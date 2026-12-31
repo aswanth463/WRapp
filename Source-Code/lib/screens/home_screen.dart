@@ -218,7 +218,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: InkWell(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => GovDocDetailScreen(category: govCat),
+                          builder: (_) => GovDocDetailScreen(
+                            category: govCat,
+                            provider: provider,
+                          ),
                         ),
                       ),
                       child: Padding(

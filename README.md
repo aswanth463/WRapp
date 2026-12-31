@@ -42,7 +42,7 @@ Filevia is a clean, responsive file management and organization app built with F
 - **File Browser:** Search by name or folder path, filter by category (`Documents`, `Images`, `Videos`, `Audio`, `Archives`, `Other`), add new file records, star/unstar, and delete items.
 - **Bottom Navigation (5 Tabs):** Smooth switching between **Home**, **Documents**, **Search**, **Saved**, and **Profile** using `IndexedStack` to preserve each tab's state (adapts to `NavigationRail` on wider screens).
 - **Search Screen:** Dedicated live search with category filter chips and clear button.
-- **Government Document Categories:** Clickable categories for Aadhaar Card, PAN Card, Voter ID, Passport, Driving Licence, Birth Certificate, Income Certificate, Community Certificate, Domicile Certificate, and Ration Card—each opening a detailed view with issuing authority, recommended file name, required document checklist, and tips.
+- **Government Document Detail Pages:** Every supported document displays its purpose, issuing authority, recommended naming format, required checklist, and important tips—with working **Back**, **Copy Filename**, and **Save to Filevia** buttons.
 - **Document Naming Helper:** Generates clean, consistent filenames from document type, person's name, year/detail, and file format (`.PDF`/`.JPG`/`.PNG`) with one-tap copy and save to Filevia.
 - **Saved Documents:** Quick access to starred/important documents.
 - **Profile & Appearance:** Workspace summary, document/storage stats, and System/Light/Dark theme switcher.

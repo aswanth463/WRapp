@@ -1,12 +1,41 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/file_item.dart';
 import '../models/gov_doc_category.dart';
+import '../providers/filevia_provider.dart';
 
 class GovDocDetailScreen extends StatelessWidget {
-  const GovDocDetailScreen({super.key, required this.category});
+  const GovDocDetailScreen({
+    super.key,
+    required this.category,
+    this.provider,
+  });
 
   final GovDocCategory category;
+  final FileviaProvider? provider;
+
+  Future<void> _copyFilename(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: category.namingExample));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied filename: ${category.namingExample}')),
+    );
+  }
+
+  void _saveDocument(BuildContext context) {
+    final activeProvider = provider;
+    if (activeProvider == null) return;
+    activeProvider.addFile(
+      name: category.namingExample,
+      category: FileCategory.documents,
+      path: '/Documents/Government/${category.title}',
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Saved "${category.namingExample}" to Documents')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +47,25 @@ class GovDocDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(category.title),
+        actions: [
+          if (provider != null)
+            IconButton(
+              tooltip: 'Save document template',
+              icon: const Icon(Icons.bookmark_add_outlined),
+              onPressed: () => _saveDocument(context),
+            ),
+          IconButton(
+            tooltip: 'Copy filename',
+            icon: const Icon(Icons.copy_rounded),
+            onPressed: () => _copyFilename(context),
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -73,12 +120,67 @@ class GovDocDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // Issuing Authority
+              // Primary action buttons
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => _copyFilename(context),
+                    icon: const Icon(Icons.copy_rounded),
+                    label: const Text('Copy Filename'),
+                  ),
+                  if (provider != null)
+                    FilledButton.tonalIcon(
+                      onPressed: () => _saveDocument(context),
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('Save to Filevia'),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: const Text('Back'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Document Purpose
               Card(
-                child: ListTile(
-                  leading: Icon(Icons.account_balance_rounded, color: category.color),
-                  title: const Text('Issuing Authority'),
-                  subtitle: Text(category.authority),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Document Purpose',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        category.shortDescription,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(Icons.account_balance_rounded, size: 18, color: category.color),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Issued by: ${category.authority}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -87,13 +189,18 @@ class GovDocDetailScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: Icon(Icons.drive_file_rename_outline_rounded, color: category.color),
-                  title: const Text('Recommended File Name'),
-                  subtitle: Text(
+                  title: const Text('Recommended Naming Format'),
+                  subtitle: SelectableText(
                     category.namingExample,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.primary,
                     ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Copy filename',
+                    icon: const Icon(Icons.copy_rounded),
+                    onPressed: () => _copyFilename(context),
                   ),
                 ),
               ),
@@ -138,7 +245,7 @@ class GovDocDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Helpful Tips
+              // Important Information / Tips
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -146,7 +253,7 @@ class GovDocDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Helpful Tips',
+                        'Important Information & Tips',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
