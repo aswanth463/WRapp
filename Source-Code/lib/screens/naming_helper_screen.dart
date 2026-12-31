@@ -39,8 +39,27 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
   String _extension = 'pdf';
   String _separator = '_';
   String _pattern = 'type_name_detail';
+  DateTime _selectedDate = DateTime.now();
 
   static const List<String> _extensions = ['pdf', 'jpg', 'png'];
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(1990),
+      lastDate: DateTime(2050),
+    );
+    if (picked != null) {
+      final y = picked.year.toString();
+      final m = picked.month.toString().padLeft(2, '0');
+      final d = picked.day.toString().padLeft(2, '0');
+      setState(() {
+        _selectedDate = picked;
+        _detailController.text = '$y-$m-$d';
+      });
+    }
+  }
 
   static const List<_NamingTemplate> _templates = [
     _NamingTemplate(
@@ -307,14 +326,19 @@ class _NamingHelperScreenState extends State<NamingHelperScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Year or relevant detail
+              // Date / Year or relevant detail
               TextField(
                 controller: _detailController,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Year or Extra Detail',
-                  hintText: 'e.g., 2026, Front, Back, Renewal',
-                  prefixIcon: Icon(Icons.calendar_today_outlined),
+                decoration: InputDecoration(
+                  labelText: 'Date, Year or Extra Detail',
+                  hintText: 'e.g., 2026-12-31, Front, Back, Renewal',
+                  prefixIcon: const Icon(Icons.calendar_today_outlined),
+                  suffixIcon: IconButton(
+                    tooltip: 'Pick date',
+                    icon: const Icon(Icons.date_range_rounded),
+                    onPressed: _pickDate,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
