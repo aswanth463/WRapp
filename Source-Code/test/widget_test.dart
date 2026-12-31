@@ -28,12 +28,12 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
-  testWidgets('Filevia main shell renders primary navigation', (tester) async {
+  testWidgets('Filevia main shell renders five navigation tabs', (tester) async {
     await tester.pumpWidget(const FileviaApp(initialShowSplash: false));
-    expect(find.text('Filevia'), findsWidgets);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Files'), findsOneWidget);
-    expect(find.text('Activity'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }

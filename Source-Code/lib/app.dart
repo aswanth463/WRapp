@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'providers/filevia_provider.dart';
-import 'screens/activity_screen.dart';
 import 'screens/files_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
-import 'screens/settings_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/saved_screen.dart';
+import 'screens/search_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -33,6 +34,12 @@ class _FileviaAppState extends State<FileviaApp> {
     super.dispose();
   }
 
+  void _selectTab(int index) {
+    if (_selectedIndex != index) {
+      setState(() => _selectedIndex = index);
+    }
+  }
+
   Widget _buildHome() {
     switch (_stage) {
       case _AppStage.splash:
@@ -49,20 +56,22 @@ class _FileviaAppState extends State<FileviaApp> {
   }
 
   Widget _buildMainShell() {
+    // 0: Home, 1: Documents, 2: Search, 3: Saved, 4: Profile
     final destinations = <Widget>[
       HomeScreen(
         provider: _provider,
         onOpenCategory: (category) {
           _provider.selectCategory(category);
-          setState(() => _selectedIndex = 1);
+          _selectTab(1);
         },
-        onOpenFiles: () => setState(() => _selectedIndex = 1),
-        onOpenActivity: () => setState(() => _selectedIndex = 2),
-        onOpenSettings: () => setState(() => _selectedIndex = 3),
+        onOpenFiles: () => _selectTab(1),
+        onOpenActivity: () => _selectTab(3),
+        onOpenSettings: () => _selectTab(4),
       ),
       FilesScreen(provider: _provider),
-      ActivityScreen(provider: _provider),
-      SettingsScreen(provider: _provider),
+      SearchScreen(provider: _provider),
+      SavedScreen(provider: _provider),
+      ProfileScreen(provider: _provider),
     ];
 
     return LayoutBuilder(
@@ -77,8 +86,7 @@ class _FileviaAppState extends State<FileviaApp> {
                 NavigationRail(
                   extended: isDesktop,
                   selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) =>
-                      setState(() => _selectedIndex = index),
+                  onDestinationSelected: _selectTab,
                   leading: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Icon(
@@ -96,17 +104,22 @@ class _FileviaAppState extends State<FileviaApp> {
                     NavigationRailDestination(
                       icon: Icon(Icons.folder_outlined),
                       selectedIcon: Icon(Icons.folder_rounded),
-                      label: Text('Files'),
+                      label: Text('Documents'),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.history_outlined),
-                      selectedIcon: Icon(Icons.history_rounded),
-                      label: Text('Activity'),
+                      icon: Icon(Icons.search_outlined),
+                      selectedIcon: Icon(Icons.search_rounded),
+                      label: Text('Search'),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.settings_outlined),
-                      selectedIcon: Icon(Icons.settings_rounded),
-                      label: Text('Settings'),
+                      icon: Icon(Icons.bookmark_border_rounded),
+                      selectedIcon: Icon(Icons.bookmark_rounded),
+                      label: Text('Saved'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: Text('Profile'),
                     ),
                   ],
                 ),
@@ -126,8 +139,7 @@ class _FileviaAppState extends State<FileviaApp> {
           body: IndexedStack(index: _selectedIndex, children: destinations),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _selectedIndex = index),
+            onDestinationSelected: _selectTab,
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -137,17 +149,22 @@ class _FileviaAppState extends State<FileviaApp> {
               NavigationDestination(
                 icon: Icon(Icons.folder_outlined),
                 selectedIcon: Icon(Icons.folder_rounded),
-                label: 'Files',
+                label: 'Documents',
               ),
               NavigationDestination(
-                icon: Icon(Icons.history_outlined),
-                selectedIcon: Icon(Icons.history_rounded),
-                label: 'Activity',
+                icon: Icon(Icons.search_outlined),
+                selectedIcon: Icon(Icons.search_rounded),
+                label: 'Search',
               ),
               NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Settings',
+                icon: Icon(Icons.bookmark_border_rounded),
+                selectedIcon: Icon(Icons.bookmark_rounded),
+                label: 'Saved',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profile',
               ),
             ],
           ),
