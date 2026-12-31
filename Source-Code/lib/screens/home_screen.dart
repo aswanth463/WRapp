@@ -9,6 +9,7 @@ import '../widgets/category_card.dart';
 import '../widgets/file_tile.dart';
 import 'gov_doc_compare_screen.dart';
 import 'gov_doc_detail_screen.dart';
+import 'gov_services_screen.dart';
 import 'naming_helper_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -186,10 +187,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _ShortcutTile(
-                      icon: Icons.tune_rounded,
-                      label: 'Settings',
+                      icon: Icons.public_rounded,
+                      label: 'Services',
                       color: const Color(0xFF059669),
-                      onTap: widget.onOpenSettings,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const GovServicesScreen(),
+                        ),
+                      ),
                     ),
                   ),
                 ],
